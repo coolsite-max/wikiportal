@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WikiPortal — Sua Porta para o Conhecimento</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1208;
+      --paper: #f5f0e8;
+      --amber: #d4720a;
+      --amber-light: #f0a830;
+      --amber-pale: #fdf3dc;
+      --shadow: rgba(26,18,8,0.15);
+      --border: rgba(26,18,8,0.12);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    /* Grain texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* Decorative lines */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--amber), var(--amber-light), var(--amber));
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+    }
+
+    /* Big decorative W */
+    .deco-w {
+      position: fixed;
+      top: -60px;
+      right: -40px;
+      font-family: 'Playfair Display', serif;
+      font-size: 420px;
+      font-weight: 700;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(212,114,10,0.08);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .deco-bottom {
+      position: fixed;
+      bottom: -80px;
+      left: -30px;
+      font-family: 'Playfair Display', serif;
+      font-size: 280px;
+      font-weight: 700;
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(212,114,10,0.06);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 2px;
+      margin-bottom: 1.2rem;
+    }
+
+    .logo-dot {
+      width: 5px; height: 5px;
+      background: var(--amber-light);
+      border-radius: 50%;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--amber);
+    }
+
+    .subtitle {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: rgba(26,18,8,0.45);
+      letter-spacing: 0.08em;
+      font-weight: 300;
+    }
+
+    /* Card */
+    .card {
+      width: 100%;
+      max-width: 620px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2.5rem;
+      box-shadow: 0 2px 0 var(--amber), 0 8px 40px var(--shadow);
+      animation: fadeUp 0.9s ease 0.1s both;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 2rem; right: 2rem;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--amber-light), transparent);
+    }
+
+    .lang-switcher {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .lang-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.7rem;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: rgba(26,18,8,0.45);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .lang-btn:hover:not(.active) {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(26,18,8,0.4);
+      font-weight: 500;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 1.2rem;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--amber-pale);
+      border: 1.5px solid var(--border);
+      border-radius: 3px;
+      padding: 1rem 1.2rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      caret-color: var(--amber);
+    }
+
+    .search-input::placeholder {
+      color: rgba(26,18,8,0.3);
+      font-style: italic;
+    }
+
+    .search-input:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(212,114,10,0.1);
+      background: white;
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(26,18,8,0.25);
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+
+    .search-input:focus ~ .search-icon {
+      color: var(--amber);
+    }
+
+    /* Suggestions */
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      box-shadow: 0 8px 32px var(--shadow);
+      z-index: 100;
+      overflow: hidden;
+      display: none;
+    }
+
+    .suggestions.visible { display: block; }
+
+    .suggestion-item {
+      padding: 0.75rem 1.2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      color: var(--ink);
+    }
+
+    .suggestion-item:last-child { border-bottom: none; }
+
+    .suggestion-item:hover, .suggestion-item.highlighted {
+      background: var(--amber-pale);
+    }
+
+    .suggestion-arrow {
+      font-size: 0.7rem;
+      color: var(--amber);
+      margin-left: auto;
+    }
+
+    /* Mode toggle */
+    .mode-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .mode-label-text {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(26,18,8,0.4);
+    }
+
+    .toggle {
+      display: flex;
+      background: var(--amber-pale);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .toggle-opt {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.75rem;
+      cursor: pointer;
+      color: rgba(26,18,8,0.4);
+      border: none;
+      background: transparent;
+      transition: all 0.2s;
+    }
+
+    .toggle-opt.active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      border-radius: 3px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--amber-light);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+
+    .submit-btn:hover {
+      background: #2c2010;
+    }
+
+    .submit-btn:hover::after { transform: scaleX(1); }
+
+    .submit-btn:active { transform: scale(0.99); }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading state */
+    .loading-ring {
+      display: none;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(245,240,232,0.3);
+      border-top-color: var(--amber-light);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 0.5rem;
+    }
+
+    .submit-btn.loading .btn-text { opacity: 0.6; }
+    .submit-btn.loading .loading-ring { display: inline-block; }
+
+    /* Status message */
+    .status {
+      margin-top: 1.2rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .status.show { display: flex; align-items: flex-start; gap: 0.6rem; }
+
+    .status.error {
+      background: #fff5f5;
+      border: 1px solid #ffcdd2;
+      color: #c0392b;
+    }
+
+    .status.info {
+      background: var(--amber-pale);
+      border: 1px solid rgba(212,114,10,0.2);
+      color: var(--ink);
+    }
+
+    .status-icon { flex-shrink: 0; margin-top: 1px; }
+
+    /* Footer */
+    .footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.68rem;
+      color: rgba(26,18,8,0.3);
+      letter-spacing: 0.06em;
+      animation: fadeUp 1s ease 0.3s both;
+    }
+
+    .footer a {
+      color: var(--amber);
+      text-decoration: none;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.4rem 0;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider-text {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: rgba(26,18,8,0.3);
+      text-transform: uppercase;
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.8rem 1.4rem; }
+      h1 { font-size: 2.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <span class="deco-w">W</span>
+  <span class="deco-bottom">wiki</span>
+
+  <div class="page">
+    <header class="header">
+      <div class="logo-badge">
+        <span class="logo-dot"></span>
+        Portal do Conhecimento
+        <span class="logo-dot"></span>
+      </div>
+      <h1>Wiki<em>Portal</em></h1>
+      <p class="subtitle">Digite sua dúvida — nós encontramos o artigo certo</p>
+    </header>
+
+    <div class="card">
+      <!-- Language -->
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="pt">PT</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="de">DE</button>
+      </div>
+
+      <!-- Search -->
+      <label class="label" for="query">Sua pergunta ou tema</label>
+      <div class="search-wrapper">
+        <input
+          id="query"
+          class="search-input"
+          type="text"
+          placeholder="Ex: Como funciona a fotossíntese?"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </span>
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+
+      <!-- Mode -->
+      <div class="mode-row">
+        <span class="mode-label-text">Abrir como</span>
+        <div class="toggle">
+          <button class="toggle-opt active" data-mode="redirect">→ Redirecionar</button>
+          <button class="toggle-opt" data-mode="newtab">+ Nova aba</button>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <button class="submit-btn" id="searchBtn" onclick="doSearch()">
+        <span class="loading-ring"></span>
+        <span class="btn-text">Buscar na Wikipedia</span>
+      </button>
+
+      <div class="status" id="status"></div>
+    </div>
+
+    <footer class="footer">
+      WikiPortal não é afiliado à Wikimedia Foundation.<br/>
+      Todo o conteúdo é fornecido pela <a href="https://www.wikipedia.org" target="_blank">Wikipedia</a> sob licença CC BY-SA.
+    </footer>
+  </div>
+
+  <script>
+    let currentLang = 'pt';
+    let currentMode = 'redirect';
+    let suggestionTimeout = null;
+    let highlightedIndex = -1;
+    let suggestions = [];
+
+    const placeholders = {
+      pt: 'Ex: Como funciona a fotossíntese?',
+      en: 'Ex: How does photosynthesis work?',
+      es: 'Ej: ¿Cómo funciona la fotosíntesis?',
+      fr: 'Ex: Comment fonctionne la photosynthèse?',
+      de: 'Bsp: Wie funktioniert die Photosynthese?',
+    };
+
+    // Language switch
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLang = btn.dataset.lang;
+        document.getElementById('query').placeholder = placeholders[currentLang];
+        hideSuggestions();
+      });
+    });
+
+    // Mode toggle
+    document.querySelectorAll('.toggle-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.toggle-opt').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+      });
+    });
+
+    // Input handler
+    const queryInput = document.getElementById('query');
+    queryInput.addEventListener('input', () => {
+      clearTimeout(suggestionTimeout);
+      const q = queryInput.value.trim();
+      if (q.length < 2) { hideSuggestions(); return; }
+      suggestionTimeout = setTimeout(() => fetchSuggestions(q), 280);
+    });
+
+    queryInput.addEventListener('keydown', e => {
+      const box = document.getElementById('suggestions');
+      const items = box.querySelectorAll('.suggestion-item');
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        highlightedIndex = Math.min(highlightedIndex + 1, items.length - 1);
+        updateHighlight(items);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        highlightedIndex = Math.max(highlightedIndex - 1, -1);
+        updateHighlight(items);
+      } else if (e.key === 'Enter') {
+        if (highlightedIndex >= 0 && items[highlightedIndex]) {
+          queryInput.value = suggestions[highlightedIndex];
+          hideSuggestions();
+          doSearch();
+        } else {
+          doSearch();
+        }
+      } else if (e.key === 'Escape') {
+        hideSuggestions();
+      }
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.search-wrapper')) hideSuggestions();
+    });
+
+    function updateHighlight(items) {
+      items.forEach((item, i) => {
+        item.classList.toggle('highlighted', i === highlightedIndex);
+      });
+    }
+
+    async function fetchSuggestions(q) {
+      try {
+        const url = `https://${currentLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=6&format=json&origin=*`;
+        const res = await fetch(url);
+        const data = await res.json();
+        suggestions = data[1] || [];
+        renderSuggestions(suggestions);
+      } catch { hideSuggestions(); }
+    }
+
+    function renderSuggestions(items) {
+      const box = document.getElementById('suggestions');
+      highlightedIndex = -1;
+      if (!items.length) { hideSuggestions(); return; }
+      box.innerHTML = items.map((title, i) => `
+        <div class="suggestion-item" onclick="selectSuggestion(${i})">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.4;flex-shrink:0">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <span>${title}</span>
+          <span class="suggestion-arrow">→</span>
+        </div>
+      `).join('');
+      box.classList.add('visible');
+    }
+
+    function selectSuggestion(i) {
+      queryInput.value = suggestions[i];
+      hideSuggestions();
+      doSearch();
+    }
+
+    function hideSuggestions() {
+      document.getElementById('suggestions').classList.remove('visible');
+      highlightedIndex = -1;
+    }
+
+    // Status helpers
+    function showStatus(type, icon, msg) {
+      const el = document.getElementById('status');
+      el.className = `status show ${type}`;
+      el.innerHTML = `<span class="status-icon">${icon}</span><span>${msg}</span>`;
+    }
+
+    function hideStatus() {
+      document.getElementById('status').className = 'status';
+    }
+
+    // Main search
+    async function doSearch() {
+      const q = queryInput.value.trim();
+      if (!q) {
+        showStatus('error', '⚠', 'Por favor, digite uma pergunta ou tema.');
+        return;
+      }
+
+      const btn = document.getElementById('searchBtn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+      hideStatus();
+
+      try {
+        // Search for best matching article
+        const searchUrl = `https://${currentLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*`;
+        const res = await fetch(searchUrl);
+        const data = await res.json();
+
+        const results = data?.query?.search;
+        if (!results || results.length === 0) {
+          showStatus('error', '✕', `Nenhum artigo encontrado para "<strong>${q}</strong>" na Wikipedia em <strong>${currentLang.toUpperCase()}</strong>. Tente reformular sua busca ou mudar o idioma.`);
+          return;
+        }
+
+        const title = results[0].title;
+        const wikiUrl = `https://${currentLang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+
+        showStatus('info', '✓',
+          `Encontrado: <strong>${title}</strong> — redirecionando…`
+        );
+
+        await new Promise(r => setTimeout(r, 900));
+
+        if (currentMode === 'newtab') {
+          window.open(wikiUrl, '_blank');
+          showStatus('info', '✓', `Artigo aberto em nova aba: <strong>${title}</strong>`);
+        } else {
+          window.location.href = wikiUrl;
+        }
+
+      } catch (err) {
+        showStatus('error', '✕', 'Erro ao conectar com a Wikipedia. Verifique sua internet e tente novamente.');
+      } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
